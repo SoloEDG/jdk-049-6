@@ -4,6 +4,7 @@ import { RailControl } from "@/features/mechanism";
 import { LayerControls } from "@/features/patterns";
 import { Readout } from "@/features/clues";
 import { Archive, RoomMap, rooms } from "@/features/progress";
+import { MembraneRoom } from "@/features/membrane";
 import { useGame } from "./useGame";
 import { Stage } from "./Stage";
 
@@ -44,22 +45,37 @@ export function App() {
               <BookOpen size={15} /> {s.room.material}
             </span>
           </header>
-          <Stage
-            key={s.room.id}
-            room={s.room}
-            run={s.run}
-            mode={s.mode}
-            zoom={s.zoom}
-            ready={s.reading.ready}
-            onZoom={s.setZoom}
-            onPose={s.pose}
-            onScan={s.onScan}
-          />
+          {s.room.basin ? (
+            <MembraneRoom
+              key={s.room.id}
+              room={s.room}
+              onDone={s.completeRoom}
+            />
+          ) : (
+            <Stage
+              key={s.room.id}
+              room={s.room}
+              run={s.run}
+              mode={s.mode}
+              zoom={s.zoom}
+              ready={s.reading.ready}
+              onZoom={s.setZoom}
+              onPose={s.pose}
+              onScan={s.onScan}
+            />
+          )}
           <footer className="stage-footer">
-            <span>
-              <i className={s.reading.ready ? "ready-dot" : ""} />
-              {s.reading.ready ? "印记可辨识" : "滤片待校合"}
-            </span>
+            {s.room.basin ? (
+              <span>
+                <i className={s.collected ? "ready-dot" : ""} />
+                {s.collected ? "浮膜运行已收录" : "浮膜预演 · 正式执行沿用同一波面"}
+              </span>
+            ) : (
+              <span>
+                <i className={s.reading.ready ? "ready-dot" : ""} />
+                {s.reading.ready ? "印记可辨识" : "滤片待校合"}
+              </span>
+            )}
             {s.collected && next && (
               <button className="next" onClick={() => s.select(next.id)}>
                 进入{next.name}
@@ -71,20 +87,22 @@ export function App() {
             )}
           </footer>
         </section>
-        <aside className="instrument" aria-label="操作面板">
-          <LayerControls mode={s.mode} onMode={s.setMode} />
-          <FilterControls pose={s.run.pose} onPose={s.pose} onReset={s.reset} />
-          <RailControl rail={s.run.rail} onRail={s.setRail} />
-          <Readout
-            room={s.room}
-            hints={s.run.hints}
-            ready={s.reading.ready}
-            collected={s.collected}
-            quality={s.reading.quality}
-            onHint={s.hint}
-            onScan={() => s.onScan()}
-          />
-        </aside>
+        {!s.room.basin && (
+          <aside className="instrument" aria-label="操作面板">
+            <LayerControls mode={s.mode} onMode={s.setMode} />
+            <FilterControls pose={s.run.pose} onPose={s.pose} onReset={s.reset} />
+            <RailControl rail={s.run.rail} onRail={s.setRail} />
+            <Readout
+              room={s.room}
+              hints={s.run.hints}
+              ready={s.reading.ready}
+              collected={s.collected}
+              quality={s.reading.quality}
+              onHint={s.hint}
+              onScan={() => s.onScan()}
+            />
+          </aside>
+        )}
       </main>
     </>
   );

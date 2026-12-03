@@ -41,8 +41,23 @@ export function useGame() {
       const finding = scan(getRoom(prev.active), currentRun(prev), mode, point);
       return finding ? collect(prev, finding) : prev;
     });
+  // Rooms that carry a membrane finish through their own run archive rather
+  // than the moiré scan; they share the same unlock chain.
+  const completeRoom = () => {
+    const id = room.id;
+    if (!room.basin || hasFinding(game, id)) return;
+    setGame((prev) =>
+      collect(prev, {
+        roomId: id,
+        token: room.token,
+        rail: currentRun(prev).rail,
+        pose: currentRun(prev).pose,
+      }),
+    );
+  };
   return {
     game,
+    completeRoom,
     mode,
     setMode,
     zoom,

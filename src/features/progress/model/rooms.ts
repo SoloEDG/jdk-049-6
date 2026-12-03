@@ -39,6 +39,21 @@ export const rooms: Room[] = [
     initial: { x: 560, y: 340, angle: 5 },
     requiredRail: 1,
   },
+  {
+    id: "weir",
+    name: "浅水台",
+    material: "浅水浮膜",
+    code: "04",
+    glyph: "diamond",
+    token: "浮膜印记",
+    period: 12,
+    angle: -6,
+    target: { x: 480, y: 268 },
+    initial: { x: 610, y: 214, angle: 3 },
+    requiredRail: 1,
+    basin: { x: 252, y: 184 },
+    sequence: [0, 1, 2],
+  },
 ];
 export function getRoom(id: string) {
   return rooms.find((room) => room.id === id) ?? rooms[0];
